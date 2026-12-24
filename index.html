@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snapdrift: Brick Car Racing</title>
+<meta name="description" content="Snapdrift is a mobile racing game where you build brick cars, race them around the world and smash your rivals.">
+<meta name="theme-color" content="#1767ee">
+<meta property="og:title" content="Snapdrift: Brick Car Racing">
+<meta property="og:description" content="Build brick cars, race them around the world and smash your rivals.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://asynctaskcoffee.github.io/snapdrift-legal/">
+<meta property="og:image" content="https://asynctaskcoffee.github.io/snapdrift-legal/snapdrift.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="a/icon.png">
+<link rel="apple-touch-icon" href="a/icon.png">
+<link rel="preload" href="a/cp-bi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="a/car/39.webp" media="(min-width:800px)" fetchpriority="high">
+<link rel="preload" as="image" href="a/car/s39.webp" media="(max-width:799.98px)" fetchpriority="high">
+<style>
+@font-face{font-family:CP;src:url(a/cp-bi.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
+@font-face{font-family:CP;src:url(a/cp-b.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:CP;src:url(a/cp-m.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--blue:#1767ee;--deep:#0b2f86;--orange:#ff6a13;--yellow:#ffc53d;--ink:#0d1526;--paper:#edf3fb;--line:#8fb2ea;--pad:clamp(20px,5vw,72px)}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--blue);color:var(--ink);font:500 18px/1.55 CP,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-weight:700;font-style:italic;line-height:.94;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(50px,min(8.2vw,15vh),132px)}
+h2{font-size:clamp(42px,6.4vw,104px)}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* üst çubuk */
+.top{position:absolute;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:28px;padding:22px var(--pad);color:#fff}
+.top img{width:clamp(150px,17vw,220px);height:auto}
+.top nav{margin-left:auto;display:flex;gap:28px}
+.top a{text-decoration:none;font-weight:700}
+.top nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+/* sahne: kahraman + montaj */
+.stage{position:relative;height:620vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--paper)}
+.burst{position:absolute;inset:0;overflow:hidden;background:var(--blue);will-change:opacity}
+.burst::before{content:"";position:absolute;left:66%;top:58%;width:260vmax;height:260vmax;transform:translate(-50%,-50%);
+ background:radial-gradient(circle,#4fa0ff 0,#2f83fb 14%,transparent 42%),repeating-conic-gradient(#2a7bf8 0 10deg,#1767ee 10deg 20deg)}
+.grid{position:absolute;inset:0;background:linear-gradient(#d5e2f5 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#d5e2f5 1px,transparent 1px) 0 0/48px 48px}
+.car{position:absolute;right:1.5vw;bottom:4vh;height:min(84vh,54vw);aspect-ratio:var(--ar,1.087)}
+.car img,.car canvas{position:absolute;inset:0;width:100%;height:100%}
+.shade{position:absolute;left:8%;right:4%;bottom:1%;height:17%;background:radial-gradient(closest-side,rgba(6,20,60,.5),transparent)}
+.hero{position:absolute;left:var(--pad);bottom:clamp(36px,9vh,110px);width:min(48vw,820px);color:#fff}
+.hero p{font-size:clamp(18px,1.55vw,24px);line-height:1.45;max-width:27em;margin:24px 0 30px}
+.go{display:inline-flex;align-items:center;gap:12px;background:var(--orange);color:var(--ink);font-weight:700;font-size:19px;padding:15px 26px;border-radius:6px;text-decoration:none;box-shadow:0 6px 0 #b43f00;transition:transform .12s,box-shadow .12s}
+.go:hover{transform:translateY(2px);box-shadow:0 4px 0 #b43f00}
+.go:active{transform:translateY(6px);box-shadow:0 0 0 #b43f00}
+.beta{display:inline-block;margin-left:20px;font-weight:700}
+.steps{position:absolute;left:var(--pad);top:0;bottom:0;width:min(38vw,520px);list-style:none;margin:0;padding:0}
+.steps li{position:absolute;left:0;top:50%;transform:translateY(-50%);opacity:0;visibility:hidden}
+.steps li.on{opacity:1;visibility:visible}
+.js .steps li{transition:opacity .22s,visibility .22s}
+.num{font-size:clamp(110px,16vw,250px);line-height:.8;color:var(--blue)}
+.steps h2{font-size:clamp(34px,4.1vw,64px);margin:18px 0 14px}
+.steps p{font-size:20px;max-width:24em}
+.need{display:inline-flex;gap:22px;margin-top:22px;border:3px solid var(--line);border-radius:8px;background:#dbe9fd;padding:10px 18px;font-weight:700}
+.need b{color:var(--deep)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--orange);transform-origin:0 50%;transform:scaleX(0)}
+/* bölüm başındaki tuğla dişleri */
+.stud{position:relative}
+.stud::before{content:"";position:absolute;z-index:2;left:0;right:0;bottom:100%;height:clamp(10px,1.1vw,16px);margin-bottom:-1px;background:repeating-linear-gradient(90deg,transparent 0 1.3vw,var(--c) 1.3vw 4.1vw,transparent 4.1vw 5.4vw)}
+/* dünya */
+.world{--c:var(--ink);background:var(--ink);color:#fff;height:100vh;height:100svh;min-height:620px;display:flex;flex-direction:column;justify-content:flex-end}
+.view{position:absolute;inset:0;overflow:hidden}
+.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+.view img.on{opacity:1}
+.view::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(13,21,38,.62),transparent 30%,transparent 42%,rgba(13,21,38,.94) 84%)}
+.world>:not(.view){position:relative}
+.worldhead{position:absolute!important;top:clamp(28px,6vh,64px);left:var(--pad);right:var(--pad);display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between}
+.worldhead h2{font-size:clamp(34px,4.4vw,68px)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font-weight:700;padding:9px 16px;border-radius:6px;background:rgba(13,21,38,.62);min-height:44px}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.where{padding:0 var(--pad) 20px;display:flex;align-items:end;gap:14px 30px;flex-wrap:wrap}
+.where .big{font-size:clamp(46px,8.4vw,138px)}
+.where p{padding-bottom:.5em;font-weight:700}
+.rail{display:flex;gap:10px;overflow-x:auto;padding:4px var(--pad) 34px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#5c6c8c transparent}
+.rail button{flex:none;width:148px;scroll-snap-align:center;text-align:left;font-size:15px;line-height:1.3;font-weight:700}
+.rail img{width:148px;height:83px;object-fit:cover;border-radius:5px;margin-bottom:7px;outline:3px solid transparent;outline-offset:2px;background:#24304a}
+.rail button[aria-current=true] img{outline-color:var(--orange)}
+.rail button:hover img{outline-color:#fff}
+/* yetenekler */
+.smash{--c:var(--yellow);background:var(--yellow);padding:clamp(80px,12vh,150px) 0 clamp(80px,12vh,150px)}
+.wrap{padding-inline:var(--pad)}
+.lead{font-size:clamp(19px,1.6vw,25px);line-height:1.45;max-width:30em}
+.duo{display:grid;grid-template-columns:7fr 4fr;gap:clamp(24px,5vw,80px);align-items:end}
+.shots{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(12px,1.6vw,26px);margin-top:clamp(40px,7vh,80px)}
+.shots figure{margin:0;grid-column:1/9;position:relative}
+.shots figure+figure{grid-column:9/13;align-self:end}
+.shots figure:nth-child(3){grid-column:1/5;align-self:start}
+.shots figure:nth-child(4){grid-column:5/13}
+.shots img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.shots figure:nth-child(2) img,.shots figure:nth-child(3) img{aspect-ratio:4/5}
+.shots figcaption{margin-top:10px;font-weight:700}
+.deck{margin-top:clamp(60px,10vh,120px);display:grid;grid-template-columns:minmax(260px,4fr) 7fr;gap:clamp(24px,5vw,80px);align-items:start}
+.card{position:sticky;top:40px;min-height:330px}
+.card .ico{width:96px;height:96px}
+.card .big{font-size:clamp(38px,4.4vw,70px);margin:16px 0 14px}
+.card p+p{margin-top:16px;font-weight:700}
+.ico{display:block;background:url(a/skills.webp) calc(var(--x)*100%/9) calc(var(--y)*100%/9)/1000% 1000%}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;max-width:86vh}
+.board button{aspect-ratio:1;border-radius:50%}
+.board .ico{width:100%;height:100%;border-radius:50%;transition:transform .12s}
+.board button:hover .ico{transform:scale(1.12)}
+.board button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+/* arabalar */
+.cars{--c:var(--orange);background:var(--orange);padding:clamp(80px,12vh,140px) 0 clamp(70px,10vh,120px);overflow:clip;overflow-clip-margin:20px}
+.belt{display:flex;width:max-content;margin-top:26px;border-bottom:16px solid #d44d00;box-shadow:0 8px 0 #a83c00}
+.belt img{width:clamp(220px,25vw,400px);height:auto;flex:none;margin:0 -1.6vw -3px}
+.js .belt{animation:roll 90s linear infinite}
+.js .belt+.belt{animation-direction:reverse}
+.belts:not(.run) .belt{animation-play-state:paused}
+@keyframes roll{to{transform:translateX(-50%)}}
+/* kurallar */
+.fair{--c:var(--paper);background:var(--paper);padding:clamp(80px,13vh,160px) var(--pad)}
+.fair dl{margin:0;display:grid;gap:clamp(34px,6vh,64px)}
+.fair div{display:grid;grid-template-columns:7fr 5fr;gap:10px clamp(24px,5vw,80px);align-items:end}
+.fair dt{font-weight:700;font-style:italic;font-size:clamp(38px,5.6vw,92px);line-height:.95;letter-spacing:-.02em}
+.fair dd{margin:0;font-size:20px;max-width:28em;padding-bottom:.4em}
+/* alt */
+footer{--c:var(--blue);background:var(--blue);color:#fff;padding:clamp(70px,11vh,130px) var(--pad) 44px}
+footer .duo{align-items:start}
+footer h3{font-size:22px;margin:0 0 8px}
+footer ul{list-style:none;margin:clamp(50px,9vh,100px) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 32px;font-weight:700}
+footer li:last-child{margin-left:auto;font-weight:500}
+@media (max-width:799.98px){
+ body{font-size:17px}
+ .top nav a:not(:last-child){display:none}
+ .stage{height:560vh}
+ .burst::before{left:50%;top:68%}
+ .car{right:50%;transform:translateX(50%);height:auto;width:min(98vw,56svh);bottom:5svh}
+ .hero{top:104px;bottom:auto;width:auto;right:var(--pad)}
+ .hero h1{font-size:clamp(46px,14.2vw,84px)}
+ .hero p{margin:16px 0 20px}
+ .go{font-size:17px;padding:14px 20px}
+ .beta{margin:0 0 0 14px;font-size:15px;white-space:nowrap}
+ .steps{width:auto;right:var(--pad)}
+ .steps li{top:26px;transform:none;right:0}
+ .num{font-size:92px;float:left;margin-right:16px}
+ .steps h2{margin:0 0 8px;font-size:36px;min-height:73px;display:flex;align-items:center}
+ .steps p{font-size:17px;clear:both;padding-top:8px}
+ .need{margin-top:12px;font-size:15px;padding:7px 12px;gap:14px}
+ .duo,.deck,.fair div{grid-template-columns:1fr}
+ .shots figure,.shots figure:nth-child(n){grid-column:1/-1}
+ .shots figure:nth-child(n) img{aspect-ratio:16/10}
+ .card{top:0;z-index:1;background:var(--yellow);min-height:0;padding:14px 0 16px;display:grid;grid-template-columns:64px 1fr;gap:0 14px;align-items:center}
+ .card .ico{width:64px;height:64px}
+ .card .big{margin:0;font-size:32px}
+ .card p{grid-column:1/-1;font-size:16px;margin-top:8px;min-height:4.7em}
+ .card p+p{margin-top:0;min-height:1.6em}
+ .board{grid-template-columns:repeat(6,1fr);max-width:none}
+ .rail button,.rail img{width:124px}
+ .rail img{height:70px}
+ footer li:last-child{margin-left:0;width:100%}
+}
+@media (max-height:560px) and (min-width:800px){.hero p{margin:12px 0 16px}h1{font-size:9vh;font-size:clamp(40px,14vh,80px)}.num{font-size:80px}}
+/* betiksiz: her adım normal akışta. Azaltılmış harekette montaj kalır (yalnız okurun kendi kaydırmasıyla ilerler),
+   kendiliğinden hareket eden her şey durur. */
+html:not(.js) .stage{height:auto}
+html:not(.js) .pin{height:auto;position:static;overflow:hidden}
+html:not(.js) .burst{height:100vh;bottom:auto}
+html:not(.js) .car{bottom:auto;top:12vh}
+html:not(.js) .hero{position:relative;bottom:auto;top:0;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:9vh;margin-left:0}
+html:not(.js) .steps{position:relative;width:auto;left:0;padding:80px var(--pad);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:48px}
+html:not(.js) .steps li{position:static;transform:none;opacity:1;visibility:visible}
+html:not(.js) .steps .num{font-size:90px;float:none}
+html:not(.js) .bar{display:none}
+@media (max-width:799.98px){html:not(.js) .car{top:52vh}html:not(.js) .hero{justify-content:flex-start;padding-top:104px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header class="top">
+ <a href="./" aria-label="Snapdrift home"><img src="a/logo.webp" width="640" height="93" alt="Snapdrift"></a>
+ <nav aria-label="Page"><a href="#world">Tracks</a><a href="#skills">Skills</a><a href="#cars">Cars</a><a href="mailto:seydaaozogul@gmail.com">Support</a></nav>
+</header>
+<main>
+<section class="stage" id="build">
+ <div class="pin">
+  <div class="grid"></div>
+  <div class="burst"></div>
+  <div class="car"><div class="shade"></div>
+   <picture><source media="(max-width:799.98px)" srcset="a/car/s39.webp"><img src="a/car/39.webp" width="960" height="883" alt="An orange brick sports car with a plasma launcher on its roof" fetchpriority="high"></picture>
+   <canvas aria-hidden="true"></canvas></div>
+  <div class="hero">
+   <h1>Build it.<br>Race it.<br>Blow it<br>to bricks.</h1>
+   <p>Snapdrift is a mobile racing game where every car is made of bricks, and every hit sends them flying.</p>
+   <a class="go" href="#world">See the tracks</a><span class="beta">In beta on Android</span>
+  </div>
+  <ol class="steps">
+   <li><div class="big num" aria-hidden="true">1</div><h2>Start with four wheels</h2><p>Your first car comes in a box. Open it and click the wheels onto the chassis.</p><div class="need"><span><b>1×</b> chassis</span><span><b>4×</b> wheels</span></div></li>
+   <li><div class="big num" aria-hidden="true">2</div><h2>Snap on the body</h2><p>Doors, fenders, bumpers. Where the weight sits changes how the car turns.</p><div class="need"><span><b>2×</b> doors</span><span><b>4×</b> fenders</span></div></li>
+   <li><div class="big num" aria-hidden="true">3</div><h2>Drop in an engine</h2><p>And somebody brave enough to drive it.</p><div class="need"><span><b>1×</b> engine</span><span><b>1×</b> driver</span></div></li>
+   <li><div class="big num" aria-hidden="true">4</div><h2>Close the roof</h2><p>Glass, wing, paint. Now it looks fast.</p><div class="need"><span><b>1×</b> roof</span><span><b>1×</b> wing</span></div></li>
+   <li><div class="big num" aria-hidden="true">5</div><h2>Bolt on some trouble</h2><p>A plasma launcher goes on top. Your rivals packed one too.</p><div class="need"><span><b>1×</b> plasma launcher</span></div></li>
+  </ol>
+  <div class="bar"></div>
+ </div>
+</section>
+
+<section class="world stud" id="world" aria-label="Tracks">
+ <div class="view"></div>
+ <div class="worldhead"><h2>59 tracks around the world</h2>
+  <div class="tabs" role="group" aria-label="Filter tracks"><button data-k="" aria-pressed="true">All</button><button data-k="city" aria-pressed="false">Cities</button><button data-k="wild" aria-pressed="false">Wild places</button><button data-k="circuit" aria-pressed="false">Circuits</button></div></div>
+ <div class="where" aria-live="polite"><div class="big">Istanbul</div><p>Sultanahmet, sunset</p></div>
+ <div class="rail" tabindex="-1"></div>
+</section>
+
+<section class="smash stud" id="skills">
+ <div class="wrap">
+  <div class="duo"><h2>Everything here comes apart</h2><p class="lead">Hit a rival and real parts tear off: a door, a wing, the wheel they were steering with. They will do the same to you.</p></div>
+  <div class="shots">
+   <figure><img loading="lazy" decoding="async" src="a/act/black-hole.webp" srcset="a/act/black-hole-m.webp 800w,a/act/black-hole.webp 1600w" sizes="(max-width:800px) 90vw,62vw" width="1600" height="900" alt="A black hole swallows a rival on a street in Prague"><figcaption>Black Hole, Prague</figcaption></figure>
+   <figure><img loading="lazy" decoding="async" src="a/act/shield-m.webp" width="800" height="450" alt="A blue car inside a glowing hexagon shield in Lisbon"><figcaption>Shield, Lisbon</figcaption></figure>
+   <figure><img loading="lazy" decoding="async" src="a/act/wreck-m.webp" width="800" height="450" alt="Bricks and a car door tumble across the road after a hit" style="object-position:30% 50%"><figcaption>What is left of them</figcaption></figure>
+   <figure><img loading="lazy" decoding="async" src="a/act/nitro.webp" srcset="a/act/nitro-m.webp 800w,a/act/nitro.webp 1600w" sizes="(max-width:800px) 90vw,62vw" width="1600" height="900" alt="A blue car with nitro flames races through the Grand Canyon"><figcaption>Nitro, Grand Canyon</figcaption></figure>
+  </div>
+  <div class="deck">
+   <div class="card" aria-live="polite"><span class="ico"></span><h3 class="big">100 skills</h3><p>Tap one to see what it does.</p><p></p></div>
+   <div class="board" role="group" aria-label="Skills"></div>
+  </div>
+ </div>
+</section>
+
+<section class="cars stud" id="cars">
+ <div class="wrap duo"><h2>200 cars to collect</h2><p class="lead">Build 38 special kits step by step, then hunt down 162 more. Buggies, pickups, vans, muscle cars and things that should not be road legal.</p></div>
+ <div class="belts"></div>
+</section>
+
+<section class="fair stud">
+ <dl>
+  <div><dt>No ads.</dt><dd>Free to play. Gems, skins and bundles are optional, and you always see what you are buying.</dd></div>
+  <div><dt>No signal needed.</dt><dd>Racing, building and collecting work offline. Only the online Arena and the shop need a connection.</dd></div>
+  <div><dt>No pay to win.</dt><dd>In the Arena, card power is switched off. Your driving and your build decide the race.</dd></div>
+ </dl>
+</section>
+</main>
+
+<footer class="stud">
+ <div class="duo">
+  <h2>Your first car is waiting in its box</h2>
+  <div><h3>Signing in with Google</h3><p>Signing in is optional. It links your progress to your Google account, so you can restore your garage on another phone. The <a href="privacy.html">Privacy Policy</a> explains what is stored and how to delete it.</p></div>
+ </div>
+ <ul><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li><li><a href="mailto:seydaaozogul@gmail.com">Support</a></li><li>Snapdrift: Brick Car Racing</li></ul>
+</footer>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],js=document.documentElement.classList.contains('js'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=matchMedia('(max-width:799.98px)').matches
+const W=/*W*/[["istanbul","Istanbul","Sultanahmet","Sunset","city"],["fuji","Mount Fuji","","Day","wild"],["paris","Paris","Eiffel","Sunset","city"],["grand_canyon","Grand Canyon","","Sunset","wild"],["tokyo","Tokyo","Shinjuku","Night, rain","city"],["geiranger","Geirangerfjord","","Day","wild"],["new_york","New York","Manhattan","Night, rain","city"],["kapadokya","Cappadocia","Goreme","Sunset","wild"],["agra","Agra","Taj Mahal","Day","city"],["kilimanjaro","Kilimanjaro","Amboseli","Day","wild"],["rome","Rome","Colosseum","Day","city"],["lauterbrunnen","Lauterbrunnen","","Day","wild"],["amsterdam","Amsterdam","Canals","Day, rain","city"],["ankara","Ankara","Kizilay","Day","city"],["athens","Athens","Syntagma","Day","city"],["bangkok","Bangkok","Grand Palace","Sunset","city"],["barcelona","Barcelona","Eixample","Day","city"],["beijing","Beijing","Tiananmen","Day","city"],["berlin","Berlin","Brandenburg","Dusk","city"],["budapest","Budapest","Danube","Dusk","city"],["buenos_aires","Buenos Aires","Obelisco","Day","city"],["cairo","Cairo","Giza","Day","city"],["col","Desert Highway","","Day","circuit"],["merkez","Downtown","","Day","circuit"],["dubai","Dubai","Downtown","Day","city"],["orman","Forest Bends","","Dusk, rain","circuit"],["halong","Ha Long Bay","","Dusk","wild"],["liman","Ice Harbor","","Dusk, rain","circuit"],["kirkjufell","Kirkjufell","","Day","wild"],["kuala_lumpur","Kuala Lumpur","KLCC","Night, rain","city"],["lisbon","Lisbon","Baixa","Sunset","city"],["london","London","Westminster","Day, rain","city"],["machu_picchu","Machu Picchu","","Day","wild"],["madrid","Madrid","Cibeles","Day","city"],["mexico","Mexico City","Reforma","Day","city"],["monument_valley","Monument Valley","","Sunset","wild"],["moscow","Moscow","City","Night, rain","city"],["apex","Neon Apex","","Day","circuit"],["neon","Neon Night","","Night, rain","circuit"],["new_delhi","New Delhi","India Gate","Day","city"],["pamukkale","Pamukkale","","Day","wild"],["petra","Petra","","Day","wild"],["prague","Prague","Old Town","Day","city"],["kanyon","Red Canyon","","Sunset","circuit"],["rio","Rio de Janeiro","Copacabana","Day","city"],["sahara","Sahara","Erg Chebbi","Day","wild"],["san_francisco","San Francisco","The Bay","Day","city"],["sahil","Seaside Boulevard","","Sunset","circuit"],["seoul","Seoul","Gwanghwamun","Dusk","city"],["singapore","Singapore","Marina Bay","Night, rain","city"],["kar","Snow Pass","","Day, snow","circuit"],["stockholm","Stockholm","Gamla Stan","Day","city"],["sydney","Sydney","Circular Quay","Day","city"],["toronto","Toronto","Downtown","Day","city"],["uluru","Uluru","","Sunset","wild"],["vienna","Vienna","Ring","Sunset","city"],["washington","Washington","Mall","Day","city"],["yosemite","Yosemite Valley","","Day","wild"],["zhangjiajie","Zhangjiajie","","Day","wild"]]/*w*/,S=/*S*/[["Plasma Lance","Offense","Piercing bolt in a straight line: breaks parts off every car in its path and cuts their speed.",["Ghost Mode","Sidestep","Hex Shield"]],["Twin Plasma","Offense","Two plasma orbs home in on the rival ahead; each one breaks parts off.",["Hex Shield","Sidestep"]],["Homing Scorpion","Offense","Slow but stubborn homing missile: breaks parts off and sends the car into a skid.",["Countermeasure","Silent Drive","Reflector"]],["Chain Lightning","Offense","Hits the nearest target and jumps to 2 more; 30% weaker each jump.",["Hex Shield","Ghost Mode"]],["Brick Cannon","Offense","Heavy brick shell: breaks off at least three parts and slows the target.",["Hex Shield","Steel Shell"]],["Shrapnel Burst","Offense","Cone of small shards at close range: damages and skids rivals.",["Hex Shield","Debris Shield"]],["Battering Ram","Offense","Lunge at the rival ahead for 3 s: any car you touch loses parts and is thrown sideways.",["Steel Shell","Sidestep"]],["Hot Wheel","Offense","Speed up for 5 s; cars you pass within 7 m burn and slide for 3 s.",["Tire Change","Steel Shell"]],["Thunderstrike","Offense","Lightning strikes 3 rivals in turn (0.9 s warning each).",["Dome Fortress","Ghost Mode"]],["Brick Rain","Offense","Bricks rain on the rival ahead for 4 s and follow them; everyone underneath loses parts.",["Dome Fortress","Steel Shell"]],["Hex Shield","Defense","For 3 s, absorbs 80% of incoming damage.",["EMP Bomb","Short Circuit"]],["Reflector","Defense","1 s: sends the first shot back to its owner.",["Shrapnel Burst","Thunderstrike"]],["Reinforced Armor","Defense","Once, protects the blocks that would break on the first heavy hit.",["Brick Cannon"]],["Steel Shell","Defense","For 4 s, mass +25%, break threshold +40%, speed -10%.",["Oil Slick","Glue Trap"]],["Ghost Mode","Defense","For 1 s, shots and mines pass through you.",["Minefield","Brick Rain"]],["Countermeasure","Defense","Deflects every homing shot aimed at you; nobody can lock on for 2 s.",["Chain Lightning"]],["Magnet Jammer","Defense","Shots locked onto you give you 30% more reaction time.",["Mark Target"]],["Quick Fix","Defense","Refits your last 5 lost parts and halves incoming damage for 3 s.",["Thunderstrike"]],["Dome Fortress","Defense","For 5 s, a shield dome around you that stops shots.",["Black Hole"]],["Rebirth","Defense","Once per race: when wrecked, you rebuild instantly where you are; the first heavy hit is absorbed too.",["Mark Target"]],["Nitro Burst","Movement","Forward thrust for 1.5 s.",["Oil Slick","Glue Trap"]],["Double Nitro","Movement","Two short thrusts, 0.5 s apart.",["Glue Trap"]],["Hop","Movement","Launches the car upward to clear obstacles and mines.",["Thunderstrike"]],["Sidestep","Movement","Sideways impulse to dodge a shot.",["Chain Lightning"]],["Wind Cutter","Movement","Slipstream effect is 45% instead of 30%.",["Smoke Screen"]],["Drift Master","Movement","Lateral grip rises and speed loss shrinks while drifting.",["Oil Slick"]],["Corner Magnet","Movement","For 3 s, lateral grip +35%.",["Oil Slick","Ice Road"]],["Ramp Flight","Movement","Less downforce in the air, so you fly farther.",["Gravity Well"]],["Blink","Movement","Blink 11 m ahead to a safe spot on the track.",["Mark Target","Gravity Well"]],["Hyper Speed","Movement","For 4 s, thrust +25%, drag -30%.",["Black Hole","Glue Trap"]],["Shockwave","Control","Breaks parts off nearby cars and throws them aside, with 2 s of power loss.",["Hex Shield","Steel Shell"]],["EMP Bomb","Control","Thrown at the car ahead and explodes; cars in the area lose their skills for 3 s and engine power for 2 s.",["Dome Fortress","Ghost Mode"]],["Oil Slick","Control","Oil in the path of the rival behind: cars that enter slide and spin.",["Hop","Tire Change"]],["Glue Trap","Control","Sticky patch in the path of the rival behind: instantly -30% speed, dropping further while inside.",["Hop","Blink"]],["Tractor Beam","Control","Pulls the car ahead back and slows it, throwing you forward.",["Hex Shield"]],["Push Beam","Control","Shoves the car ahead sideways: breaks parts off and skids it.",["Steel Shell"]],["Steering Lock","Control","The car you hit has its steering locked for 2 s and slides.",["Reflector","Silent Drive"]],["Smoke Screen","Control","Cloud behind you: cars inside slow down and cannot use weapons for 2 s.",["Radar"]],["Gravity Well","Control","A field that follows the rival ahead for 4 s: pulls cars to its centre and slows them.",["Blink","Hyper Speed"]],["Black Hole","Control","Collapses onto the rival ahead: cuts 60% of their speed and tears off parts for 3 s.",["Blink","Hop"]],["Brick Mine","Trap","Classic mine: launches whoever hits it into the air.",["Trap Detector","Trap Popper","Hop"]],["Multi Mine","Trap","3 small mines in a fan pattern.",["Trap Popper","Ghost Mode"]],["Sticky Bomb","Trap","Sticks to a rival and explodes after 2 s: breaks off at least three parts.",["Quick Fix","Hex Shield"]],["Brick Wall","Trap","Breakable wall in front of the rival behind: whoever hits it loses parts and stops.",["Brick Cannon","Barrier Breaker"]],["Ramp","Trap","Small ramp ahead of you; a rival behind takes off and loses balance.",["Hop"]],["Spike Strip","Trap","Punctures the tyres of passing cars: they lose parts and half their grip for 4 s.",["Tire Change","Hop"]],["Fake Pad","Trap","Trap that looks like an energy pad; the rival loses energy and the engine stutters for 1.5 s.",["Trap Detector"]],["Wire Fence","Trap","Tripwire: cars that hit it lose parts and almost half their speed.",["Hop","Blink"]],["Minefield","Trap","8 mines across the 40 m behind you.",["Trap Popper","Ghost Mode"]],["Brick Fort","Trap","Breakable wall across most of the track: cars that hit it lose parts and stop; a narrow gap stays open.",["Brick Cannon","Blink"]],["Mechanic","Support","Reattaches 1 broken block every 20 s during the race.",["Thunderstrike"]],["Armor Stack","Support","Armor until the end of the race: break threshold +30% (mass +4%).",["Brick Cannon"]],["Tire Change","Support","Resets tyre wear and grip penalties; +18% grip for 6 s.",["Spike Strip"]],["Cooler","Support","Resets engine and brake heat; +12% engine power for 5 s.",["Lava Road"]],["Refuel","Support","Refills 30% fuel or battery and gives a short burst of speed.",[]],["Magnet Collector","Support","Pad and energy pickup range doubled.",["Fake Pad"]],["Scavenger","Support","Gain energy when a rival part breaks off nearby.",[]],["Team Link","Support","Energy gain is 25% higher while another car is within 15 m.",[]],["Full Service","Support","Fully resets all blocks, tires and heat.",["Thunderstrike"]],["Pit Master","Support","Pause for 3 s to get a full repair and full energy.",["Black Hole"]],["Energy Siphon","Energy","Breaks parts off the car you hit and steals 25 of its energy.",["Hex Shield","Reflector"]],["Overload","Energy","Your next skill has +50% effect and +25% cost.",[]],["Efficient Engine","Energy","Skill costs are 15% lower.",["Short Circuit"]],["Drift Generator","Energy","50% more drift energy.",["Oil Slick"]],["Solar Panel","Energy","Energy recharges twice as fast over time.",["Short Circuit"]],["Kinetic Brake","Energy","Gain energy while braking.",[]],["Energy Blast","Energy","Spends all your energy; damages and skids nearby cars by the amount spent.",["Hex Shield","Dome Fortress"]],["Short Circuit","Energy","Drains all the target's energy and chokes its engine for 2.5 s.",["Reflector","Silent Drive"]],["Infinite Loop","Energy","Skills cost no energy for 7 s.",["Short Circuit"]],["Reactor","Energy","Energy and active skill cooldowns refill instantly.",[]],["Active Wing","Aero","Downforce +30% in corners, drag -10% on straights.",[]],["Air Brake","Aero","1 s of strong braking and cornering-ready balance.",[]],["Weight Shift","Aero","For 2 s, your center of gravity drops; you will not roll over.",[]],["Auto Flip","Aero","Automatically rights itself after a rollover.",[]],["Track Reader","Aero","+20% grip on slippery surfaces (ice, snow, dirt).",["Oil Slick"]],["All-Wheel Drive","Aero","For 4 s, power to all wheels: more traction on slippery ground.",["Glue Trap"]],["Suspension Lock","Aero","Removes landing jolts from jumps and ramps.",[]],["Wind Surf","Aero","Gain extra energy while behind a rival.",["Smoke Screen"]],["Perfect Line","Aero","For 5 s, the racing line is shown with light steering assist.",[]],["Zero-G","Aero","For 3 s, gravity is halved for long flights.",["Gravity Well"]],["Radar","Tactics","Rival skill status is visible; threat warnings appear from twice as far.",["Mimic"]],["Trap Detector","Tactics","Mines and traps glow and warn you from afar.",[]],["Copycat","Tactics","Use the skill of the last rival you met, once.",[]],["Mark Target","Tactics","Breaks parts off a rival and marks them: they take 60% more damage for 6 s.",["Silent Drive","Mimic"]],["Silent Drive","Tactics","For 4 s, guided weapons cannot lock onto you.",["Radar"]],["Trap Popper","Tactics","Blows up every trap nearby; the wave pushes nearby rivals and breaks parts off.",[]],["Mimic","Tactics","For 3 s you look like another car and bots will not target you.",["Radar"]],["Timer","Tactics","Cooldowns are 15% shorter.",[]],["Commander","Tactics","For 4 s all bots attack each other and slow down, leaving you alone.",["Radar"]],["Time Bend","Tactics","Everyone but you instantly loses 25% speed and 40% engine power for 3 s.",["Dome Fortress"]],["Barrier Breaker","Environment","No speed loss when crashing through brick barriers.",[]],["Debris Shield","Environment","Orbiting debris blocks 2 shots.",["Shrapnel Burst"]],["Ramp Maker","Environment","A barrier you smash launches you like a ramp.",[]],["Brick Storm","Environment","Hurls loose bricks at nearby rivals; every brick breaks parts off.",["Dome Fortress","Debris Shield"]],["Ice Road","Environment","Strip of ice behind you for 4 s: cars that enter slide.",["Track Reader","Hop"]],["Lava Road","Environment","Strip of lava behind you for 4 s: cars that enter burn, lose parts and slow down.",["Cooler"]],["Resurface","Environment","The 30 m ahead temporarily turns to asphalt grip.",[]],["Smooth Road","Environment","No jolt on ramps and curbs.",[]],["Quake","Environment","The track shakes: nearby rivals are lifted, lose parts and skid.",["Hop","Zero-G"]],["Snap Storm","Environment","For 3 s, brick decorations on the track are flung at rivals.",["Dome Fortress","Debris Shield"]]]/*s*/
+const near=(el,fn,m='600px')=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();fn()}},{rootMargin:m});o.observe(el)}
+
+/* montaj: kaydırma konumu -> kare. Önce patlar (39 -> 0), sonra beş adımda kurulur (0 -> 39). */
+if(js){
+ const N=40,stage=$('.stage'),cv=$('canvas'),pic=$('.car picture'),burst=$('.burst'),hero=$('.hero'),bar=$('.bar'),steps=$$('.steps li'),cx=cv.getContext('2d'),im=[]
+ const AT=[0,9,17,22,31,40],A=.05,B=.2,C=.93
+ let last=-1,step=-2,queued=0
+ const file=i=>`a/car/${small?'s':''}${String(i).padStart(2,'0')}.webp`
+ const pick=i=>{for(let d=0;d<N;d++){if(im[i-d])return i-d;if(im[i+d])return i+d}return -1}
+ const draw=()=>{queued=0
+  const h=stage.offsetHeight-innerHeight,p=Math.min(1,Math.max(0,(scrollY-stage.offsetTop)/h))
+  let f=39
+  if(p>A)f=p<B?39*(1-(p-A)/(B-A)):39*Math.min(1,(p-B)/(C-B))
+  const fade=Math.min(1,Math.max(0,(p-.03)/.1))
+  burst.style.opacity=1-fade;burst.style.visibility=fade==1?'hidden':''
+  hero.style.opacity=1-Math.min(1,fade*2.2);hero.style.transform=calm?'':`translateY(${-fade*90}px)`;hero.style.visibility=fade>.5?'hidden':''
+  const r=Math.round(f),k=pick(r)
+  if(k>=0&&k!=last){if(cv.width!=im[k].width){cv.width=im[k].width;cv.height=im[k].height}cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(im[k],0,0);last=k;pic.style.visibility='hidden'}
+  const s=p<.17?-1:AT.findIndex((a,i)=>r>=a&&r<AT[i+1])
+  if(s!=step){step=s;steps.forEach((e,i)=>e.classList.toggle('on',i==s))}
+  bar.style.transform=`scaleX(${p<B?0:Math.min(1,(p-B)/(C-B))})`
+ }
+ const ask=()=>{if(!queued)queued=requestAnimationFrame(draw)}
+ addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);draw()
+ /* kareler ilk boyamadan sonra gelir: önce seyrek, sonra araları dolar */
+ const order=[0,39,20,10,30,5,15,25,35];for(let i=0;i<N;i++)if(!order.includes(i))order.push(i)
+ const load=async()=>{while(order.length){const i=order.shift();try{im[i]=await createImageBitmap(await(await fetch(file(i))).blob());ask()}catch(e){}}}
+ const go=()=>{for(let i=0;i<4;i++)load()}
+ document.readyState=='complete'?setTimeout(go,50):addEventListener('load',()=>setTimeout(go,50))
+}
+
+/* pist galerisi */
+const view=$('.view'),rail=$('.rail'),nm=$('.where .big'),inf=$('.where p');let kind='',cur=''
+const show=id=>{if(id==cur)return;cur=id;const t=W.find(t=>t[0]==id),i=new Image;i.alt='';i.decoding='async';i.src=`a/w/${id}${small&&devicePixelRatio<3?'-m':''}.webp`
+ nm.textContent=t[1];inf.textContent=[t[2],t[3].toLowerCase()].filter(Boolean).join(', ');inf.textContent=inf.textContent[0].toUpperCase()+inf.textContent.slice(1)
+ $$('button',rail).forEach(b=>b.setAttribute('aria-current',b.dataset.i==id))
+ i.decode().catch(()=>{}).then(()=>{if(cur!=id)return;const old=$$('img',view);view.append(i);i.offsetWidth;i.className='on';setTimeout(()=>old.forEach(o=>o.remove()),500)})}
+const fill=()=>{const l=W.filter(t=>!kind||t[4]==kind);rail.innerHTML=l.map(t=>`<button data-i="${t[0]}"><img loading="lazy" decoding="async" src="a/w/${t[0]}-s.webp" width="240" height="135" alt="">${t[1]}</button>`).join('');rail.scrollLeft=0;cur='';show(l[0][0])}
+rail.onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.i);b.scrollIntoView({inline:'center',block:'nearest',behavior:calm?'auto':'smooth'})}}
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;$$('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x==b));fill()}
+near($('.world'),fill,'900px')
+
+/* yetenek tahtası */
+near($('.board'),()=>{const bd=$('.board'),c=$('.card'),pos=i=>`--x:${i%10};--y:${i/10|0}`
+ bd.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${s[0]}" aria-pressed="false"><span class="ico" style="${pos(i)}"></span></button>`).join('')
+ const set=i=>{const s=S[i],p=$$('p',c);$('.ico',c).style.cssText=pos(i);$('.big',c).textContent=s[0];p[0].textContent=s[2];p[1].textContent=s[3].length?'Beaten by '+s[3].join(', '):'';$$('button',bd).forEach((b,k)=>b.setAttribute('aria-pressed',k==i))}
+ bd.onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.i)}
+ set(Math.max(0,S.findIndex(s=>s[0]=='Black Hole')))})
+
+/* araba rafları: yalnız ekrandayken döner */
+const belts=$('.belts');near(belts,()=>{const n=[...Array(24)].map((_,i)=>1+i*7),row=a=>`<div class="belt" aria-hidden="true">${[...a,...a].map(i=>`<img decoding="async" src="a/c/${i}.webp" width="400" height="240" alt="">`).join('')}</div>`
+ belts.innerHTML=row(n.slice(0,12))+row(n.slice(12));new IntersectionObserver(e=>belts.classList.toggle('run',e[0].isIntersecting)).observe(belts)})
+})()
+</script>
+</body>
+</html>
